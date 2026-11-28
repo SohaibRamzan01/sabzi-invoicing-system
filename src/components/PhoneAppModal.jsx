@@ -1,28 +1,60 @@
 import React, { useState } from 'react'
-import { X, Smartphone, Download, QrCode, Check, Copy, ExternalLink, ShieldCheck, Cpu } from 'lucide-react'
+import {
+  X,
+  Smartphone,
+  Download,
+  Check,
+  Copy,
+  ExternalLink,
+  ShieldCheck,
+  Cpu,
+  Sparkles,
+  ArrowDownToLine,
+  CheckCircle2,
+} from 'lucide-react'
 
 export default function PhoneAppModal({ isOpen, onClose }) {
   const [copied, setCopied] = useState(false)
-  const networkUrl = `${window.location.protocol}//192.168.1.12:${window.location.port || '5173'}/`
+  const [downloadStarted, setDownloadStarted] = useState(false)
+
+  // Direct download link to the compiled Android APK in GitHub Releases
+  const apkDownloadUrl =
+    'https://github.com/SohaibRamzan01/sabzi-invoicing-system/releases/download/v1.0.0/SabziWholesale.apk'
+  const githubReleasesUrl =
+    'https://github.com/SohaibRamzan01/sabzi-invoicing-system/releases'
+
+  // PWA web link for instant home screen install
+  const pwaUrl = typeof window !== 'undefined' ? window.location.href : 'https://sabzi-invoicing-system.vercel.app/'
 
   if (!isOpen) return null
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(networkUrl)
+  const handleCopy = (text) => {
+    navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const handleDirectApkDownload = () => {
+    setDownloadStarted(true)
+    // Trigger download
+    window.open(apkDownloadUrl, '_blank')
+    setTimeout(() => setDownloadStarted(false), 4000)
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="bg-[#1B4326] px-5 py-4 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-emerald-300" />
+        <div className="bg-[#1B4326] px-5 py-4 text-white flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-emerald-700/80 rounded-xl border border-emerald-500/40">
+              <Download className="w-5 h-5 text-emerald-200" />
+            </div>
             <div>
-              <h3 className="font-bold text-base">Mobile App Options / موبائل ایپ</h3>
-              <p className="text-xs text-emerald-100">Direct phone install &amp; Android APK details</p>
+              <h3 className="font-bold text-base">Download Android App / موبائل ایپ</h3>
+              <p className="text-xs text-emerald-200 font-urdu mt-0.5">
+                براہ راست اینڈرائیڈ اے پی کے ڈاؤنلوڈ اور انسٹال کریں
+              </p>
             </div>
           </div>
           <button
@@ -35,76 +67,102 @@ export default function PhoneAppModal({ isOpen, onClose }) {
         </div>
 
         {/* Content */}
-        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs sm:text-sm">
-          {/* Method 1: Instant 1-Click Install to Phone (PWA - Recommended) */}
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+        <div className="p-5 space-y-4 overflow-y-auto text-xs sm:text-sm">
+          {/* Main Option 1: Direct Android APK Download */}
+          <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/60 border-2 border-emerald-500/60 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-extrabold text-emerald-950 flex items-center gap-1.5 text-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                <span>Option 1: Direct 1-Click Phone Install (Instant)</span>
+                <ArrowDownToLine className="w-4 h-4 text-emerald-700" />
+                <span>Option 1: Direct Android APK File</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
-                Recommended
+              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs">
+                APK File
               </span>
             </div>
-            <p className="text-emerald-900/90 text-xs leading-relaxed">
-              Open this app on your phone browser (Chrome/Samsung Internet) over your Wi-Fi, then tap{' '}
-              <strong>"Install App"</strong> or <strong>"Add to Home Screen"</strong>. It installs
-              instantly as a standalone app with an icon, full-screen view (no browser bar), and 100% offline Mandi capability!
+
+            <p className="text-emerald-900 text-xs leading-relaxed">
+              Download the standalone Android package (<code>SabziWholesale.apk</code>) to install directly on any Android smartphone:
             </p>
 
-            <div className="p-2.5 bg-white rounded-lg border border-emerald-300 flex items-center justify-between gap-2">
-              <span className="font-mono text-xs text-slate-800 font-bold select-all truncate">
-                {networkUrl}
-              </span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="px-2.5 py-1 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-md flex items-center gap-1 shrink-0"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : 'Copy URL'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleDirectApkDownload}
+              className="w-full py-3 px-4 bg-[#1B4326] hover:bg-[#14321d] active:scale-[0.99] text-white font-extrabold text-sm rounded-xl transition duration-150 shadow-md flex items-center justify-center gap-2"
+            >
+              <Download className="w-4 h-4 text-emerald-300" />
+              <span>Download SabziWholesale.apk (Direct)</span>
+            </button>
 
-            <div className="text-[11px] text-emerald-800 font-medium">
-              📱 <strong>Steps on your phone:</strong> Open Chrome &rarr; Paste link &rarr; Tap menu (⋮) &rarr; Tap{' '}
-              <strong>"Install app"</strong> (یا ہوم اسکرین میں شامل کریں).
+            {downloadStarted && (
+              <div className="p-2 text-xs font-semibold text-emerald-800 bg-emerald-200/60 border border-emerald-300 rounded-lg text-center animate-in fade-in flex items-center justify-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                <span>Downloading APK... Check your browser downloads.</span>
+              </div>
+            )}
+
+            {/* Step-by-step install instructions */}
+            <div className="bg-white/90 p-3 rounded-lg border border-emerald-200 text-xs space-y-1 text-emerald-950">
+              <p className="font-bold text-emerald-900 mb-1">
+                📲 How to install after downloading:
+              </p>
+              <p>1. Open your phone's notification or <strong>Downloads</strong> folder.</p>
+              <p>2. Tap on <strong>SabziWholesale.apk</strong>.</p>
+              <p>3. If prompted, tap <strong>Settings &rarr; Allow from this source</strong>.</p>
+              <p>4. Tap <strong>Install</strong> &amp; start invoicing offline!</p>
             </div>
           </div>
 
-          {/* Method 2: Standalone Native Android Project (Capacitor) */}
+          {/* Option 2: Instant PWA Install (No APK file required) */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-extrabold text-slate-900 flex items-center gap-1.5 text-sm">
-                <Cpu className="w-4 h-4 text-slate-700" />
-                <span>Option 2: Native Android APK Project</span>
+              <span className="font-bold text-slate-800 flex items-center gap-1.5 text-xs sm:text-sm">
+                <Smartphone className="w-4 h-4 text-slate-600" />
+                <span>Option 2: Instant 1-Tap Browser Install (PWA)</span>
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono">
-                /android
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                Zero Sideloading
               </span>
             </div>
+
             <p className="text-slate-600 text-xs leading-relaxed">
-              The full native Android Gradle project is generated and synced inside your project folder at{' '}
-              <code className="bg-slate-200 px-1 py-0.5 rounded text-slate-800 font-mono font-semibold">
-                Sabzi_Invoicing system/android
-              </code>
-              .
+              If your phone restricts installing third-party APKs, open this web link in Chrome and tap <strong>"Install App"</strong>:
             </p>
-            <div className="bg-white p-2.5 rounded-lg border border-slate-200 text-xs space-y-1 text-slate-700 font-mono">
-              <p className="font-sans font-bold text-slate-900">To build the physical .apk file:</p>
-              <p>1. Open <strong>Android Studio</strong></p>
-              <p>2. Select <strong>Open</strong> &rarr; choose folder <code className="text-emerald-700">android</code></p>
-              <p>3. Click <strong>Build</strong> &rarr; <strong>Build APK(s)</strong></p>
-              <p className="text-emerald-800 font-sans font-semibold pt-1">
-                &rarr; Generates <code className="font-mono">app-debug.apk</code> to copy to any phone!
-              </p>
+
+            <div className="p-2.5 bg-white rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+              <span className="font-mono text-xs text-slate-700 font-semibold select-all truncate">
+                {pwaUrl}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopy(pwaUrl)}
+                className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-md flex items-center gap-1 shrink-0"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
             </div>
+          </div>
+
+          {/* GitHub Source Code & Releases Link */}
+          <div className="flex items-center justify-between text-xs text-slate-500 pt-1 px-1">
+            <span>Official Releases &amp; Source:</span>
+            <a
+              href={githubReleasesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 underline"
+            >
+              <span>GitHub Releases</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-end">
+        <div className="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+          <span className="text-[11px] text-slate-500 font-medium">
+            100% Free &amp; Offline Ready
+          </span>
           <button
             type="button"
             onClick={onClose}

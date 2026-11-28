@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { Download } from 'lucide-react'
 import Header from './components/Header'
 import AdminDashboard from './components/AdminDashboard'
 import InvoicePreview from './components/InvoicePreview'
@@ -351,6 +352,19 @@ export default function App() {
           </section>
         </div>
       </main>
+
+      {/* Floating Download APK Button on Mobile & Desktop */}
+      <button
+        type="button"
+        onClick={() => setIsPhoneAppModalOpen(true)}
+        className="fixed bottom-5 left-4 z-40 bg-[#1B4326] hover:bg-[#14321d] active:scale-95 text-white px-3.5 py-2 rounded-full shadow-2xl border-2 border-emerald-400/50 flex items-center gap-2 transition duration-150 hover:shadow-emerald-900/30"
+        title="Download Android APK"
+      >
+        <span className="p-1 rounded-full bg-emerald-500/20 text-emerald-300">
+          <Download className="w-3.5 h-3.5" />
+        </span>
+        <span className="text-xs font-bold tracking-tight">Download APK</span>
+      </button>
 
       {/* Footer */}
       <footer className="bg-slate-900 text-slate-400 text-xs py-4 px-4 text-center border-t border-slate-800">

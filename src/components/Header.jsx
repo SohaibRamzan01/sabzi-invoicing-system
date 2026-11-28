@@ -40,11 +40,12 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenPhoneApp}
-              title="Install on Mobile Phone"
-              className="px-2.5 py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-amber-950 rounded-lg transition-colors flex items-center gap-1 shadow-sm"
+              title="Download Android APK / Install Mobile App"
+              className="px-3 py-1.5 text-xs font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:scale-95 text-slate-950 rounded-lg transition-all flex items-center gap-1.5 shadow-sm border border-amber-300"
             >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span>Phone App</span>
+              <Download className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Download APK</span>
+              <span className="hidden sm:inline font-urdu font-normal text-[11px]">(اینڈرائیڈ ایپ)</span>
             </button>
 
             <button
