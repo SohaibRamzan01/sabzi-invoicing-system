@@ -6,9 +6,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  ShieldCheck,
-  Cpu,
-  Sparkles,
   ArrowDownToLine,
   CheckCircle2,
 } from 'lucide-react'
@@ -24,19 +21,50 @@ export default function PhoneAppModal({ isOpen, onClose }) {
     'https://github.com/SohaibRamzan01/sabzi-invoicing-system/releases'
 
   // PWA web link for instant home screen install
-  const pwaUrl = typeof window !== 'undefined' ? window.location.href : 'https://sabzi-invoicing-system.vercel.app/'
+  const pwaUrl =
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : 'https://sabzi-invoicing-system.vercel.app'
 
   if (!isOpen) return null
 
   const handleCopy = (text) => {
-    navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 2000)
+          })
+          .catch(() => fallbackCopy(text))
+      } else {
+        fallbackCopy(text)
+      }
+    } catch {
+      fallbackCopy(text)
+    }
+  }
+
+  const fallbackCopy = (text) => {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.focus()
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (e) {
+      console.warn('Copy fallback failed', e)
+    }
   }
 
   const handleDirectApkDownload = () => {
     setDownloadStarted(true)
-    // Trigger download
     window.open(apkDownloadUrl, '_blank')
     setTimeout(() => setDownloadStarted(false), 4000)
   }
@@ -87,7 +115,7 @@ export default function PhoneAppModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleDirectApkDownload}
-              className="w-full py-3 px-4 bg-[#1B4326] hover:bg-[#14321d] active:scale-[0.99] text-white font-extrabold text-sm rounded-xl transition duration-150 shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-[#1B4326] hover:bg-[#14321d] active:scale-[0.99] text-white font-extrabold text-sm rounded-xl transition duration-150 shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4 text-emerald-300" />
               <span>Download SabziWholesale.apk (Direct)</span>
@@ -135,10 +163,10 @@ export default function PhoneAppModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={() => handleCopy(pwaUrl)}
-                className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-md flex items-center gap-1 shrink-0"
+                className="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-md flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                <span>{copied ? 'Copied!' : 'Copy'}</span>
               </button>
             </div>
           </div>
@@ -166,7 +194,7 @@ export default function PhoneAppModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition"
+            className="px-4 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition cursor-pointer"
           >
             Close
           </button>

@@ -17,10 +17,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install NPM Dependencies
@@ -49,7 +49,7 @@ jobs:
           cd android
           ./gradlew assembleDebug --no-daemon
 
-      - name: Rename APK for Distribution
+      - name: Prepare APK for Release
         run: |
           mkdir -p release-output
           cp android/app/build/outputs/apk/debug/app-debug.apk release-output/SabziWholesale.apk
@@ -68,9 +68,9 @@ jobs:
           name: "Sabzi Wholesale v1.0.0 (Android APK)"
           body: |
             ## Sabzi Mandi Wholesale Invoicing App 🥦
-            - Direct download for Android phones (`SabziWholesale.apk`).
-            - Bilingual Urdu & English invoicing with offline ledger.
-            - WhatsApp receipt image generator.
+            - Direct download for Android smartphones (`SabziWholesale.apk`).
+            - Bilingual Urdu (authentic Nastaliq calligraphy) & English.
+            - 100% offline Mandi ledger & WhatsApp invoice receipt generator.
           draft: false
           prerelease: false
           files: release-output/SabziWholesale.apk
