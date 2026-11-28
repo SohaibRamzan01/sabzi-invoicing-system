@@ -1,11 +1,17 @@
 /**
  * Exporter and WhatsApp Sharing utilities
  * Uses html2canvas to capture invoice as crisp 3x PNG
- * Robustly sanitizes cloned document to prevent modern CSS oklch errors
+ * Directly integrates with Android Native GallerySaver and FileProvider for saving to phone Gallery and WhatsApp sharing
  */
 import html2canvas from 'html2canvas'
+import { Capacitor, registerPlugin } from '@capacitor/core'
+import { Share } from '@capacitor/share'
+import { Filesystem, Directory } from '@capacitor/filesystem'
 import { formatPKR, formatDisplayDate } from './calculations'
 import { getVegetableName, getUnitLabel } from '../data/dictionary'
+
+// Register our native Android GallerySaver plugin
+const GallerySaver = registerPlugin('GallerySaver')
 
 /**
  * Clean filename slug for shopkeeper name
@@ -64,7 +70,7 @@ export async function captureInvoiceCanvas(elementId = 'invoice-capture') {
     throw new Error(`Element #${elementId} not found`)
   }
 
-  // Ensure all Google fonts (especially Noto Naskh Arabic) are fully loaded before rasterizing
+  // Ensure all Google fonts (especially Noto Nastaliq Urdu) are fully loaded before rasterizing
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready
   }
@@ -148,12 +154,58 @@ export async function captureInvoiceCanvas(elementId = 'invoice-capture') {
 }
 
 /**
- * Download invoice as PNG file
+ * Download invoice as PNG file & save to phone Gallery on mobile
  */
 export async function downloadInvoiceImage(invoice, lang = 'ur', elementId = 'invoice-capture') {
   const canvas = await captureInvoiceCanvas(elementId)
   const fileName = getInvoiceFileName(invoice.shopName, invoice.invoiceDate, lang)
+  const base64Data = canvas.toDataURL('image/png')
 
+  // 1. Android Native APK / Capacitor environment: Save directly to phone's Gallery
+  if (Capacitor.isNativePlatform()) {
+    try {
+      if (GallerySaver && typeof GallerySaver.saveImageToGallery === 'function') {
+        const res = await GallerySaver.saveImageToGallery({
+          base64: base64Data,
+          fileName: fileName,
+        })
+        return {
+          success: true,
+          method: 'native-gallery',
+          fileName,
+          message:
+            lang === 'ur'
+              ? 'بل تصویر موبائل گیلری (Gallery) میں محفوظ ہو گئی ہے!'
+              : 'Invoice image saved directly to your phone Gallery!',
+        }
+      }
+    } catch (nativeErr) {
+      console.warn('Native GallerySaver failed, trying Filesystem fallback:', nativeErr)
+    }
+
+    // Secondary Android fallback via @capacitor/filesystem
+    try {
+      const cleanBase64 = base64Data.replace(/^data:image\/png;base64,/, '')
+      await Filesystem.writeFile({
+        path: fileName,
+        data: cleanBase64,
+        directory: Directory.Documents,
+      })
+      return {
+        success: true,
+        method: 'native-filesystem',
+        fileName,
+        message:
+          lang === 'ur'
+            ? 'بل تصویر Documents فولڈر میں محفوظ ہو گئی ہے!'
+            : 'Invoice image saved to your Documents folder!',
+      }
+    } catch (fsErr) {
+      console.error('Filesystem write failed:', fsErr)
+    }
+  }
+
+  // 2. Web browser: standard <a> download trigger
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
@@ -169,7 +221,12 @@ export async function downloadInvoiceImage(invoice, lang = 'ur', elementId = 'in
         link.click()
         document.body.removeChild(link)
         setTimeout(() => URL.revokeObjectURL(url), 1000)
-        resolve({ success: true, fileName })
+        resolve({
+          success: true,
+          method: 'browser-download',
+          fileName,
+          message: lang === 'ur' ? 'بل ڈاؤنلوڈ ہو گیا!' : 'Invoice downloaded successfully!',
+        })
       },
       'image/png',
       1.0
@@ -178,7 +235,7 @@ export async function downloadInvoiceImage(invoice, lang = 'ur', elementId = 'in
 }
 
 /**
- * Check if Web Share API with image files is supported
+ * Check if Web Share API with image files is supported in the current browser
  */
 export function canShareInvoiceImage() {
   if (typeof navigator === 'undefined' || !navigator.share) return false
@@ -192,67 +249,98 @@ export function canShareInvoiceImage() {
 }
 
 /**
- * Share invoice PNG via Web Share API (WhatsApp, system share sheet)
- * Falls back to download if not supported
+ * Share invoice PNG via WhatsApp / System Share Sheet
  */
 export async function shareInvoiceImage(invoice, lang = 'ur', elementId = 'invoice-capture') {
   const canvas = await captureInvoiceCanvas(elementId)
   const fileName = getInvoiceFileName(invoice.shopName, invoice.invoiceDate, lang)
+  const base64Data = canvas.toDataURL('image/png')
+  const caption = generateWhatsAppTextMessage(invoice, lang)
 
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      async (blob) => {
-        if (!blob) {
-          reject(new Error('Failed to create image blob'))
-          return
+  // 1. Android Native APK / Capacitor: Send image directly to WhatsApp
+  if (Capacitor.isNativePlatform()) {
+    try {
+      if (GallerySaver && typeof GallerySaver.shareToWhatsApp === 'function') {
+        await GallerySaver.shareToWhatsApp({
+          base64: base64Data,
+          fileName: fileName,
+          caption: caption,
+        })
+        return {
+          success: true,
+          method: 'native-whatsapp',
+          fileName,
+          message: lang === 'ur' ? 'واٹس ایپ کھل رہا ہے...' : 'Opening WhatsApp...',
         }
+      }
+    } catch (nativeShareErr) {
+      console.warn('GallerySaver.shareToWhatsApp failed, trying Capacitor Share:', nativeShareErr)
+    }
 
+    // Secondary native fallback: Write to cache and use @capacitor/share
+    try {
+      const cleanBase64 = base64Data.replace(/^data:image\/png;base64,/, '')
+      const savedFile = await Filesystem.writeFile({
+        path: fileName,
+        data: cleanBase64,
+        directory: Directory.Cache,
+      })
+      await Share.share({
+        title: `${invoice.companyName || 'سبزی بل'} - ${invoice.shopName || 'دکاندار'}`,
+        text: caption,
+        url: savedFile.uri,
+        dialogTitle: 'Share Invoice via WhatsApp',
+      })
+      return {
+        success: true,
+        method: 'capacitor-share',
+        fileName,
+        message: lang === 'ur' ? 'کامیابی سے شیئر کیا گیا!' : 'Shared successfully!',
+      }
+    } catch (capShareErr) {
+      console.error('Capacitor Share failed:', capShareErr)
+    }
+  }
+
+  // 2. Web browser: standard Web Share API with image file
+  if (canShareInvoiceImage()) {
+    try {
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png', 1.0))
+      if (blob) {
         const file = new File([blob], fileName, { type: 'image/png' })
         const title = `${invoice.companyName || 'سبزی بل'} - ${invoice.shopName || 'دکاندار'}`
-        const text =
-          lang === 'ur'
-            ? `سبزی سپلائی بل: ${invoice.shopName} - تاریخ: ${invoice.invoiceDate}\nکل بقایا: ${formatPKR(
-                invoice.totals?.remainingBalance || 0,
-                { lang: 'ur' }
-              )}`
-            : `Sabzi Supply Invoice: ${invoice.shopName} - Date: ${invoice.invoiceDate}\nTotal Due: ${formatPKR(
-                invoice.totals?.remainingBalance || 0,
-                { lang: 'en' }
-              )}`
-
-        if (canShareInvoiceImage()) {
-          try {
-            await navigator.share({
-              title,
-              text,
-              files: [file],
-            })
-            resolve({ method: 'web-share', success: true, fileName })
-            return
-          } catch (err) {
-            if (err.name === 'AbortError') {
-              resolve({ method: 'web-share', success: false, aborted: true })
-              return
-            }
-            console.warn('Web Share failed, falling back to download', err)
-          }
+        await navigator.share({
+          title,
+          text: caption,
+          files: [file],
+        })
+        return {
+          success: true,
+          method: 'web-share',
+          fileName,
+          message: lang === 'ur' ? 'کامیابی سے شیئر کیا گیا!' : 'Shared successfully!',
         }
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        return { success: false, aborted: true }
+      }
+      console.warn('Web Share failed, falling back to download and WhatsApp chat', err)
+    }
+  }
 
-        // Fallback: Trigger download
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = fileName
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        setTimeout(() => URL.revokeObjectURL(url), 1000)
-        resolve({ method: 'download-fallback', success: true, fileName })
-      },
-      'image/png',
-      1.0
-    )
-  })
+  // 3. Web Fallback: download PNG image and open WhatsApp with formatted text
+  await downloadInvoiceImage(invoice, lang, elementId)
+  openWhatsAppWithMessage(invoice, lang)
+  return {
+    success: true,
+    method: 'download-fallback',
+    fileName,
+    message:
+      lang === 'ur'
+        ? 'بل ڈاؤنلوڈ ہو گیا اور واٹس ایپ اوپن ہو گیا!'
+        : 'Invoice downloaded and WhatsApp opened!',
+  }
 }
 
 /**
@@ -321,8 +409,26 @@ export function openWhatsAppWithMessage(invoice, lang = 'ur', phone = '') {
   const text = generateWhatsAppTextMessage(invoice, lang)
   const encoded = encodeURIComponent(text)
   const cleanPhone = phone.replace(/[^\d]/g, '')
-  const url = cleanPhone
+
+  // In Android APK, direct intent or whatsapp:// URI works cleanly
+  const waSchemeUrl = cleanPhone
+    ? `whatsapp://send?phone=${cleanPhone}&text=${encoded}`
+    : `whatsapp://send?text=${encoded}`
+  const webUrl = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encoded}`
     : `https://wa.me/?text=${encoded}`
-  window.open(url, '_blank')
+
+  try {
+    if (Capacitor.isNativePlatform()) {
+      window.location.href = waSchemeUrl
+      setTimeout(() => {
+        // Fallback if whatsapp scheme isn't captured
+        window.open(webUrl, '_system')
+      }, 600)
+    } else {
+      window.open(webUrl, '_blank')
+    }
+  } catch {
+    window.open(webUrl, '_blank')
+  }
 }

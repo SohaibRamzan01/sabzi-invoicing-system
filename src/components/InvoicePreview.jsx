@@ -37,14 +37,19 @@ export default function InvoicePreview({ invoice }) {
   const displayCompanyName = formatCompanyForInvoice(invoice.companyName, lang)
   const displayShopkeeperName = formatShopkeeperForInvoice(invoice.shopName, lang)
 
-  // Handle Download PNG
+  // Handle Download PNG & Save to Gallery
   const handleDownload = async () => {
     try {
       setIsExporting(true)
       setFeedbackMsg(isUrdu ? 'تصویر تیار ہو رہی ہے...' : 'Generating 3x high-res image...')
-      await downloadInvoiceImage(invoice, lang, 'invoice-capture')
-      setFeedbackMsg(isUrdu ? 'بل ڈاؤنلوڈ ہو گیا!' : 'Invoice downloaded successfully!')
-      setTimeout(() => setFeedbackMsg(''), 3000)
+      const result = await downloadInvoiceImage(invoice, lang, 'invoice-capture')
+      setFeedbackMsg(
+        result?.message ||
+          (isUrdu
+            ? 'بل تصویر محفوظ ہو گئی (Gallery میں چیک کریں)!'
+            : 'Invoice saved to device Gallery!')
+      )
+      setTimeout(() => setFeedbackMsg(''), 3500)
     } catch (err) {
       console.error('Download error', err)
       setFeedbackMsg(err.message || 'Failed to download image. Try again.')
@@ -57,22 +62,18 @@ export default function InvoicePreview({ invoice }) {
   const handleShare = async () => {
     try {
       setIsExporting(true)
-      setFeedbackMsg(isUrdu ? 'شیئر مینو کھل رہا ہے...' : 'Preparing image for share...')
+      setFeedbackMsg(isUrdu ? 'واٹس ایپ مینو کھل رہا ہے...' : 'Preparing image for share...')
       const result = await shareInvoiceImage(invoice, lang, 'invoice-capture')
 
-      if (result.method === 'web-share' && result.success) {
+      if (result && result.message) {
+        setFeedbackMsg(result.message)
+      } else if (result?.success) {
         setFeedbackMsg(isUrdu ? 'کامیابی سے شیئر کیا گیا!' : 'Shared successfully!')
-      } else if (result.method === 'download-fallback') {
-        setFeedbackMsg(
-          isUrdu
-            ? 'بل ڈاؤنلوڈ ہو گیا! براہ راست واٹس ایپ پر بھیجیں۔'
-            : 'Downloaded! Ready to send on WhatsApp.'
-        )
       }
       setTimeout(() => setFeedbackMsg(''), 3500)
     } catch (err) {
       console.error('Share error', err)
-      setFeedbackMsg(err.message || 'Could not share image. Download fallback triggered.')
+      setFeedbackMsg(err.message || 'Could not share image. Please try again.')
     } finally {
       setIsExporting(false)
     }
