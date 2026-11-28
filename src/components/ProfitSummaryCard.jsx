@@ -8,27 +8,28 @@ export default function ProfitSummaryCard({ totals }) {
   const isProfitable = netProfit >= 0
 
   return (
-    <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-700/80 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-emerald-500/30 relative overflow-hidden">
       {/* Decorative background glow */}
-      <div className="absolute -right-12 -top-12 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -right-10 -top-10 w-44 h-44 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -left-10 -bottom-10 w-36 h-36 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
 
       {/* Header with strict privacy badge */}
-      <div className="flex items-center justify-between mb-4 border-b border-slate-700/80 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+      <div className="flex items-center justify-between mb-4 border-b border-slate-700/60 pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-950/40">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-1.5">
+            <h3 className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span>Admin Profit Summary</span>
-              <span className="text-[11px] font-normal text-slate-300 font-urdu">(خفیہ منافع)</span>
+              <span className="text-[11px] font-normal text-emerald-200/90 font-urdu">(خفیہ منافع)</span>
             </h3>
             <p className="text-[11px] text-slate-400">Strictly private to admin — hidden on printed/shared invoice</p>
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-medium shrink-0">
-          <EyeOff className="w-3 h-3" />
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-bold shrink-0 shadow-inner">
+          <EyeOff className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Hidden on Invoice</span>
         </div>
       </div>

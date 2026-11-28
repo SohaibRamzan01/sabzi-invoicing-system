@@ -7,6 +7,7 @@ import CustomVegModal from './components/CustomVegModal'
 import HistoryModal from './components/HistoryModal'
 import PhoneAppModal from './components/PhoneAppModal'
 import { INITIAL_VEGETABLES } from './data/dictionary'
+import { isInstalledApp } from './utils/platform'
 import {
   calculateInvoiceTotals,
   getTodayDateString,
@@ -304,8 +305,11 @@ export default function App() {
     showToast('Sample Bill Loaded (matching reference image)!')
   }
 
+  // Detect whether running inside standalone app / installed APK
+  const isApp = useMemo(() => isInstalledApp(), [])
+
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col text-slate-800">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-emerald-50/20 to-slate-200/70 flex flex-col text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
       {/* App Header */}
       <Header
         companyName={invoice.companyName}
@@ -316,6 +320,7 @@ export default function App() {
         onLoadSample={handleLoadSample}
         onOpenPhoneApp={() => setIsPhoneAppModalOpen(true)}
         itemsCount={invoice.items.length}
+        isInstalledApp={isApp}
       />
 
       {/* Main Content Area: Responsive 2-Column Desktop, Stacked / Tabbed on Mobile */}
@@ -353,18 +358,20 @@ export default function App() {
         </div>
       </main>
 
-      {/* Floating Download APK Button on Mobile & Desktop */}
-      <button
-        type="button"
-        onClick={() => setIsPhoneAppModalOpen(true)}
-        className="fixed bottom-5 left-4 z-40 bg-[#1B4326] hover:bg-[#14321d] active:scale-95 text-white px-3.5 py-2 rounded-full shadow-2xl border-2 border-emerald-400/50 flex items-center gap-2 transition duration-150 hover:shadow-emerald-900/30"
-        title="Download Android APK"
-      >
-        <span className="p-1 rounded-full bg-emerald-500/20 text-emerald-300">
-          <Download className="w-3.5 h-3.5" />
-        </span>
-        <span className="text-xs font-bold tracking-tight">Download APK</span>
-      </button>
+      {/* Floating Download APK Button: Shown ONLY in browser, HIDDEN in installed APK/App */}
+      {!isApp && (
+        <button
+          type="button"
+          onClick={() => setIsPhoneAppModalOpen(true)}
+          className="fixed bottom-5 left-4 z-40 bg-gradient-to-r from-emerald-900 to-teal-900 hover:from-emerald-800 hover:to-teal-800 active:scale-95 text-white px-4 py-2.5 rounded-full shadow-2xl border-2 border-emerald-400/60 flex items-center gap-2.5 transition duration-150 hover:shadow-emerald-900/40 group"
+          title="Download Android APK"
+        >
+          <span className="p-1 rounded-full bg-emerald-500/25 text-emerald-300 group-hover:scale-110 transition-transform">
+            <Download className="w-3.5 h-3.5" />
+          </span>
+          <span className="text-xs font-black tracking-tight">Download APK</span>
+        </button>
+      )}
 
       {/* Footer */}
       <footer className="bg-slate-900 text-slate-400 text-xs py-4 px-4 text-center border-t border-slate-800">

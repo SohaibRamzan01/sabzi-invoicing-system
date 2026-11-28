@@ -68,8 +68,10 @@ export default function AdminDashboard({
     <div className="space-y-4">
       {/* 1. Business & Shop Details Card */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5">
-        <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-3.5 pb-2 border-b border-slate-100">
-          <Building2 className="w-4 h-4 text-emerald-600" />
+        <h2 className="text-sm font-extrabold text-slate-800 flex items-center gap-2 mb-3.5 pb-2.5 border-b border-slate-100">
+          <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700">
+            <Building2 className="w-4 h-4" />
+          </div>
           <span>Business & Shop Details / دکان و منڈی معلومات</span>
         </h2>
 

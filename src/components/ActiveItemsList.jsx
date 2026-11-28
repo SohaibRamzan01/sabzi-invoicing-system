@@ -30,7 +30,64 @@ export default function ActiveItemsList({ items = [], onDeleteItem, onEditItem }
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile Card View (Optimized for One-Handed Phone Use in Mandi) */}
+      <div className="block sm:hidden divide-y divide-slate-100">
+        {items.map((item, idx) => (
+          <div key={item.id} className="p-3.5 hover:bg-slate-50/80 transition-colors">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center font-mono mt-0.5 shrink-0">
+                  {idx + 1}
+                </span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-urdu text-lg text-emerald-900 font-bold leading-tight">
+                      {item.ur}
+                    </span>
+                    <span className="text-xs text-slate-500 font-medium">({item.en})</span>
+                  </div>
+                  <div className="text-xs font-semibold text-slate-700 mt-0.5">
+                    {item.quantity} {getUnitLabel(item.unit, 'en')} @ {formatPKR(item.sellingRate)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-black text-emerald-700 font-mono">
+                  {formatPKR(item.lineTotal)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onDeleteItem(item.id)}
+                  title="Remove item"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Admin Cost & Margin Ribbon */}
+            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 bg-slate-50/70 -mx-3.5 -mb-3.5 px-3.5 py-1.5 rounded-b-xl">
+              <span>
+                Mandi: <strong className="font-mono text-slate-700">{formatPKR(item.mandiRate)}</strong>
+              </span>
+              <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded font-semibold text-[10px]">
+                +{item.marginPercent}% margin
+              </span>
+              <span>
+                Profit:{' '}
+                <strong className="font-mono text-emerald-700">
+                  {formatPKR(item.lineTotal - (item.quantity * item.mandiRate))}
+                </strong>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop / Tablet Table View */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-100/70 text-slate-600 uppercase font-semibold text-[10px] tracking-wider border-b border-slate-200">
             <tr>

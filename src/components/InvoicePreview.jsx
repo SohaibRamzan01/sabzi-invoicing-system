@@ -102,30 +102,30 @@ export default function InvoicePreview({ invoice }) {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Prominent 1-click Language Toggle */}
-          <div className="inline-flex p-1 bg-slate-200/80 rounded-xl border border-slate-300">
+          <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200">
             <button
               type="button"
               onClick={() => setLang('ur')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
                 isUrdu
-                  ? 'bg-[#1B4326] text-white shadow-xs'
-                  : 'text-slate-800 hover:text-black font-semibold hover:bg-slate-300/60'
+                  ? 'bg-gradient-to-r from-emerald-900 to-teal-900 text-white shadow-sm'
+                  : 'text-slate-700 hover:text-black font-semibold hover:bg-slate-200/60'
               }`}
             >
-              <span className="font-urdu text-sm">اردو</span>
-              <span className="text-[10px] opacity-90">(Urdu)</span>
+              <span className="font-urdu text-sm font-bold">اردو</span>
+              <span className="text-[10px] opacity-80">(Urdu)</span>
             </button>
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${
                 !isUrdu
-                  ? 'bg-[#1B4326] text-white shadow-xs'
-                  : 'text-slate-800 hover:text-black font-semibold hover:bg-slate-300/60'
+                  ? 'bg-gradient-to-r from-emerald-900 to-teal-900 text-white shadow-sm'
+                  : 'text-slate-700 hover:text-black font-semibold hover:bg-slate-200/60'
               }`}
             >
               <span>English</span>
-              <span className="text-[10px] opacity-90">(EN)</span>
+              <span className="text-[10px] opacity-80">(EN)</span>
             </button>
           </div>
 
@@ -135,7 +135,7 @@ export default function InvoicePreview({ invoice }) {
               type="button"
               onClick={handleDownload}
               disabled={isExporting || items.length === 0}
-              className="px-3 py-1.5 text-xs font-bold bg-[#1B4326] hover:bg-[#14321d] disabled:opacity-50 text-white rounded-xl transition flex items-center gap-1.5 shadow-xs"
+              className="px-3 py-1.5 text-xs font-extrabold bg-[#1B4326] hover:bg-[#14321d] disabled:opacity-50 text-white rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95 border border-emerald-900"
               title="Download 3x High-Res PNG"
             >
               <Download className="w-3.5 h-3.5 text-emerald-300" />
@@ -146,7 +146,7 @@ export default function InvoicePreview({ invoice }) {
               type="button"
               onClick={handleShare}
               disabled={isExporting || items.length === 0}
-              className="px-3.5 py-1.5 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white rounded-xl transition flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-1.5 text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 text-white rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
               title="Share via WhatsApp / Phone"
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -157,7 +157,7 @@ export default function InvoicePreview({ invoice }) {
               type="button"
               onClick={handleWhatsAppChat}
               disabled={items.length === 0}
-              className="p-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 border border-emerald-300 rounded-xl transition"
+              className="p-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 border border-emerald-300 rounded-xl transition active:scale-95"
               title="Open WhatsApp with Text Summary"
             >
               <MessageCircle className="w-4 h-4" />
@@ -167,7 +167,7 @@ export default function InvoicePreview({ invoice }) {
               type="button"
               onClick={handleCopyText}
               disabled={items.length === 0}
-              className="p-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-xl transition"
+              className="p-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-xl transition active:scale-95"
               title="Copy bill text for WhatsApp"
             >
               {copiedText ? (
@@ -181,7 +181,7 @@ export default function InvoicePreview({ invoice }) {
               type="button"
               onClick={handlePrint}
               disabled={items.length === 0}
-              className="p-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-xl transition"
+              className="p-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-xl transition active:scale-95"
               title="Print Receipt"
             >
               <Printer className="w-4 h-4" />
@@ -191,14 +191,14 @@ export default function InvoicePreview({ invoice }) {
 
         {/* Feedback Message Banner */}
         {feedbackMsg && (
-          <div className="mt-2.5 p-2 text-xs font-semibold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-lg text-center animate-in fade-in">
+          <div className="mt-2.5 p-2 text-xs font-semibold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-xl text-center animate-in fade-in">
             {feedbackMsg}
           </div>
         )}
       </div>
 
-      {/* Invoice Card Container with 400px Fixed Capture Viewport */}
-      <div className="flex justify-center overflow-x-auto pb-6">
+      {/* Invoice Card Container with Realistic Presentation Mat */}
+      <div className="bg-gradient-to-b from-slate-200/60 via-slate-100/40 to-slate-200/60 p-3 sm:p-5 rounded-3xl border border-slate-300/60 shadow-inner flex justify-center overflow-x-auto pb-6">
         {/*
           THE INVOICE RECEIPT CONTAINER (#invoice-capture)
           - Exactly 400px fixed width

@@ -55,6 +55,10 @@ export default function ItemEntryForm({
   const mandiCost = (Number(quantity) || 0) * (Number(mandiRate) || 0)
   const itemProfit = calculatedLineTotal - mandiCost
 
+  // Quick picks: popular mandi vegetables
+  const popularIds = ['onion', 'potato', 'tomato', 'garlic', 'ginger', 'green_chili', 'lemon', 'peas']
+  const quickVegs = vegetables.filter((v) => popularIds.includes(v.id))
+
   const handleSelectVeg = (veg) => {
     setSelectedVeg(veg)
     setUnit(veg.defaultUnit || 'kg')
@@ -126,8 +130,41 @@ export default function ItemEntryForm({
       </div>
 
       {error && (
-        <div className="mb-3 p-2 text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700 rounded-lg">
+        <div className="mb-3 p-2.5 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
           {error}
+        </div>
+      )}
+
+      {/* Quick Sabzi Selection Chips */}
+      {quickVegs.length > 0 && (
+        <div className="mb-3">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-amber-500" />
+              <span>Quick Select / فوری انتخاب:</span>
+            </span>
+            <span className="text-[10px] text-slate-400">1-tap select</span>
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+            {quickVegs.map((qv) => {
+              const isMatch = selectedVeg?.id === qv.id
+              return (
+                <button
+                  key={qv.id}
+                  type="button"
+                  onClick={() => handleSelectVeg(qv)}
+                  className={`px-2.5 py-1 text-xs rounded-xl transition-all whitespace-nowrap flex items-center gap-1 border shrink-0 ${
+                    isMatch
+                      ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm scale-105 font-bold'
+                      : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200/90 hover:border-emerald-300'
+                  }`}
+                >
+                  <span className="font-urdu text-sm font-semibold">{qv.ur}</span>
+                  <span className="text-[10px] opacity-75 font-sans">({qv.en})</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
 
@@ -304,25 +341,27 @@ export default function ItemEntryForm({
         </div>
 
         {/* Live Selling Rate & Profit Calculation Preview Pill */}
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-2">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-slate-50 border border-emerald-200/90 shadow-2xs flex items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] text-slate-500 block font-medium">Customer Selling Rate</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-extrabold text-slate-900">
+            <span className="text-[11px] text-emerald-900 font-bold block">
+              Customer Selling Rate / فروخت ریٹ
+            </span>
+            <div className="flex items-baseline gap-1.5 mt-0.5">
+              <span className="text-lg font-black text-slate-900 font-mono tracking-tight">
                 {calculatedSellingRate > 0 ? formatPKR(calculatedSellingRate) : 'Rs. 0'}
               </span>
-              <span className="text-xs text-slate-500">/ {unit}</span>
+              <span className="text-xs text-slate-500 font-medium">/ {unit}</span>
             </div>
           </div>
 
           <div className="text-right">
             <span className="text-[11px] text-slate-500 block font-medium">Line Total & Profit</span>
-            <div className="flex items-baseline gap-1.5 justify-end">
-              <span className="text-sm font-bold text-emerald-700">
+            <div className="flex items-baseline gap-1.5 justify-end mt-0.5">
+              <span className="text-base font-black text-emerald-800 font-mono">
                 {formatPKR(calculatedLineTotal)}
               </span>
               {itemProfit > 0 && (
-                <span className="text-[10px] text-emerald-600 font-semibold bg-emerald-100/80 px-1 rounded">
+                <span className="text-[11px] text-emerald-800 font-extrabold bg-emerald-200/80 border border-emerald-300 px-1.5 py-0.5 rounded-md shadow-2xs font-mono">
                   +{formatPKR(itemProfit)}
                 </span>
               )}
@@ -333,9 +372,9 @@ export default function ItemEntryForm({
         {/* Submit Button */}
         <button
           type="submit"
-          className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm rounded-xl transition duration-150 shadow-sm flex items-center justify-center gap-2"
+          className="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-black text-sm rounded-xl transition duration-150 shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <Plus className="w-4 h-4 stroke-[3]" />
           <span>Add Sabzi to Bill / بل میں شامل کریں</span>
         </button>
       </form>

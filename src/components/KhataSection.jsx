@@ -70,24 +70,24 @@ export default function KhataSection({
       </div>
 
       {/* Auto Calculated Summary Strip */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 grid grid-cols-3 gap-2 text-center">
-        <div>
-          <span className="text-[11px] text-slate-500 block">Today's Bill</span>
-          <span className="text-xs sm:text-sm font-bold text-slate-800 font-mono">
+      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-r from-slate-50 via-emerald-50/30 to-slate-50 p-3 grid grid-cols-3 gap-2 text-center shadow-2xs">
+        <div className="p-1">
+          <span className="text-[11px] text-slate-500 block font-medium">Today's Bill</span>
+          <span className="text-xs sm:text-sm font-extrabold text-slate-800 font-mono">
             {formatPKR(todayBill)}
           </span>
         </div>
 
-        <div>
-          <span className="text-[11px] text-slate-500 block">Total Payable</span>
-          <span className="text-xs sm:text-sm font-bold text-slate-800 font-mono">
+        <div className="p-1">
+          <span className="text-[11px] text-slate-500 block font-medium">Total Payable</span>
+          <span className="text-xs sm:text-sm font-extrabold text-slate-800 font-mono">
             {formatPKR(totalPayable)}
           </span>
         </div>
 
-        <div className="bg-amber-100/70 border border-amber-300 rounded-lg p-1">
-          <span className="text-[11px] font-bold text-amber-900 block font-urdu">کل بقایا رقم</span>
-          <span className="text-xs sm:text-sm font-extrabold text-amber-950 font-mono">
+        <div className="bg-[#FCA5A5]/40 border border-[#FCA5A5] rounded-xl p-1.5 shadow-2xs">
+          <span className="text-[11px] font-bold text-[#7F1D1D] block font-urdu">کل بقایا رقم</span>
+          <span className="text-xs sm:text-sm font-black text-[#7F1D1D] font-mono">
             {formatPKR(remainingBalance)}
           </span>
         </div>
