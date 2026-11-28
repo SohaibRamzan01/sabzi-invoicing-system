@@ -1,0 +1,19 @@
+{
+  "name": "ہول سیل سبزی سپلائی - Sabzi Mandi Invoicing",
+  "short_name": "سبزی بل",
+  "description": "Bilingual Sabzi Wholesale Invoicing & Khata Ledger App",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EFF5E6",
+  "theme_color": "#1B4326",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

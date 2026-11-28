@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SabziWholesale</string>
+    <string name="title_activity_main">SabziWholesale</string>
+    <string name="package_name">com.sabzi.invoicing</string>
+    <string name="custom_url_scheme">com.sabzi.invoicing</string>
+</resources>
