@@ -74,9 +74,13 @@ export default function PhoneAppModal({ isOpen, onClose }) {
       <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="bg-[#1B4326] px-5 py-4 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-700/80 rounded-xl border border-emerald-500/40">
-              <Download className="w-5 h-5 text-emerald-200" />
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl overflow-hidden border border-emerald-400/50 shadow-md shrink-0 bg-[#0A3F21]">
+              <img
+                src="/icon-192.png"
+                alt="Sabzi Wholesale App Icon"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
               <h3 className="font-bold text-base">Download Android App / موبائل ایپ</h3>

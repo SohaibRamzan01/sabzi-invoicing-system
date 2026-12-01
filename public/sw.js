@@ -1,5 +1,5 @@
 // Service Worker for Offline Mandi Invoicing
-const CACHE_NAME = 'sabzi-app-v2'
+const CACHE_NAME = 'sabzi-app-v3'
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()
