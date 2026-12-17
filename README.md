@@ -20,7 +20,7 @@ You will need a computer, Node.js 22 or newer, the project files and a free Supa
    ```sh
    npx supabase login
    npx supabase link --project-ref <ref>
-   npx supabase db push
+   npx supabase db push --remote
    npx supabase functions deploy manage-salesman
    ```
 
