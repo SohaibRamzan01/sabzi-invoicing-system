@@ -37,7 +37,7 @@ export default {
   'sync.error': 'Sync problem, tap to retry',
 
   'login.title': 'Sign in',
-  'login.username': 'Username',
+  'login.username': 'Username or email',
   'login.password': 'Password',
   'login.show': 'Show password',
   'login.hide': 'Hide password',

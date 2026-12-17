@@ -17,13 +17,17 @@ export function createDevRemote(url, storage = globalThis.sessionStorage) {
       return data
     } catch (error) { throw remoteError(error) }
   }
+  async function start(path, credentials) {
+    const session = await request(path, credentials)
+    storage.setItem(key, JSON.stringify(session))
+    return { userId: session.userId }
+  }
   return {
     configured: true,
-    async signIn(credentials) {
-      const session = await request('sign-in', credentials)
-      storage.setItem(key, JSON.stringify(session))
-      return { userId: session.userId }
-    },
+    signIn: credentials => start('sign-in', credentials),
+    signInOwner: credentials => start('owner-sign-in', credentials),
+    verifyPassword: password => request('verify-password', { password }),
+    updatePassword: payload => request('update-password', payload),
     async signOut() {
       const token = read()?.token
       storage.removeItem(key)

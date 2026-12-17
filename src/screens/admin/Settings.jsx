@@ -6,6 +6,7 @@ import { costPerBase, sellingRate } from '@/lib/pricing'
 import { formatDate, formatRate } from '@/lib/format'
 import { Button, ConfirmDialog, Field, Num, Panel, Row, SkeletonRows, Switch } from '@/components/ui'
 import { PageHeader } from '@/components/layout/Page'
+import MyLogin from './MyLogin'
 import { ErrorText, FormField, LanguageChoice, Loading, useAction, useAdminData, useUnsaved } from './shared'
 
 export default function Settings() {
@@ -50,6 +51,7 @@ function SettingsForm({ data }) {
       <Panel title={t('admin.defaults')} padded><div className="grid gap-4">{['default_invoice_margin', 'default_shop_margin', 'default_due_days'].map(field => <FormField key={field} numeric field={field} value={form[field]} onChange={update(field)} error={action.error} />)}<Field label={t('admin.round_to_five')}><Switch checked={form.round_to_five} onCheckedChange={update('round_to_five')} /></Field><p aria-live="polite" className="text-sm text-muted">{t('admin.priceExample', { rate: formatRate(sellingRate(costPerBase({ pricePerUnit: 500, unit: 'daari' }), form.default_invoice_margin, { roundToFive: form.round_to_five })) })}</p><LanguageChoice value={form.language} onChange={update('language')} /></div></Panel></div>
       <ErrorText error={action.error} /><Button className="justify-self-start" variant="accent" type="submit" loading={action.busy}>{t('admin.saveSettings')}</Button>
     </form>
+    <MyLogin />
     <Panel title={t('admin.sync')}><Row title={t(`admin.sync.${sync.state}`)} subtitle={sync.lastSyncedAt ? <>{formatDate(sync.lastSyncedAt.slice(0, 10), lang)} <Num>{time}</Num></> : t('admin.neverSynced')} end={<Button loading={action.busy || sync.state === 'syncing'} onClick={() => action.run(async () => { const result = await sync.syncNow(); if (['error', 'offline'].includes(result.state)) throw Object.assign(new Error(), { code: result.state === 'offline' ? 'sync_offline' : 'sync_failed' }) }, 'syncDone')}>{t('admin.syncNow')}</Button>} /><Row title={t('admin.rowsWaiting')} end={waiting === undefined ? <SkeletonRows count={1} /> : <Num>{waiting}</Num>} /></Panel>
     <Panel title={t('admin.unsentProblems')}>{errors === undefined ? <SkeletonRows /> : errors.length ? errors.map(row => <Row key={row.id} title={t('admin.syncProblem', { item: t(`admin.table.${row.table}`) === `admin.table.${row.table}` ? t('admin.savedEntry') : t(`admin.table.${row.table}`) })} subtitle={t(`admin.error.${row.code}`) === `admin.error.${row.code}` ? t('admin.error.refused') : t(`admin.error.${row.code}`)} end={<Button loading={action.busy} onClick={() => setRemoveError(row.id)}>{t('admin.removeFromList')}</Button>} />) : <p className="p-4 text-muted">{t('admin.noSyncProblems')}</p>}</Panel>
     <Button className="justify-self-start" disabled={action.busy} onClick={() => dirty ? setConfirm('unsaved') : logout()}>{t('admin.signOut')}</Button>

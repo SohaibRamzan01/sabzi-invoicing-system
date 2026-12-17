@@ -12,14 +12,14 @@ export async function createDevService() {
   const sessions = new Map()
   const listeners = new Set()
   let version = 0
-  await db.query('insert into auth.users (id,email) values ($1,$2),($3,$4)', [USERS.admin, 'admin@sabzi.local', USERS.one, 'ali@sabzi.local'])
+  await db.query('insert into auth.users (id,email) values ($1,$2),($3,$4)', [USERS.admin, 'owner@example.com', USERS.one, 'ali@sabzi.local'])
   await db.exec(`
     insert into salesmen (id,name_en,name_ur,opening_balance,login_username,login_active) values
       ('ali','Ali Traders','علی ٹریڈرز',2000,'ali',true), ('bilal','Bilal Store','بلال سٹور',0,null,false);
     insert into profiles (id,role,username,display_name,salesman_id) values
       ('${USERS.admin}','admin','admin','Admin',null), ('${USERS.one}','salesman','ali','Ali Traders','ali');
   `)
-  accounts.set('admin@sabzi.local', { userId: USERS.admin, password: 'admin1234' })
+  accounts.set('owner@example.com', { userId: USERS.admin, password: 'admin1234' })
   accounts.set('ali@sabzi.local', { userId: USERS.one, password: 'ali12345' })
   const changes = () => {
     version++
@@ -78,12 +78,32 @@ export async function createDevService() {
         sessions.set(nextToken, account.userId)
         return { userId: account.userId, token: nextToken }
       }
+      if (path === 'owner-sign-in') {
+        // Mirrors the owner-login Edge Function.
+        const owner = (await db.query("select id from profiles where username=$1 and role='admin' and is_active and deleted_at is null", [body.username?.toLowerCase()])).rows[0]
+        const account = owner && [...accounts.values()].find(entry => entry.userId === owner.id)
+        if (!account || account.password !== body.password) fail('invalid_credentials', 'Invalid credentials', 'auth')
+        const nextToken = randomUUID()
+        sessions.set(nextToken, owner.id)
+        return { userId: owner.id, token: nextToken }
+      }
       const userId = sessions.get(token)
       if (!userId) fail('unauthorized', 'Sign in required', 'auth')
       if (path === 'session') return { userId }
       if (path === 'changes') return { version }
       if (path === 'sign-out') {
         sessions.delete(token)
+        return { ok: true }
+      }
+      if (['verify-password', 'update-password'].includes(path)) {
+        const account = [...accounts.values()].find(entry => entry.userId === userId)
+        if (account.password !== (path === 'verify-password' ? body.password : body.currentPassword)) fail('invalid_credentials', 'Invalid credentials', 'auth')
+        if (path === 'update-password') {
+          if (typeof body.password !== 'string' || body.password.length < 8) fail('weak_password', 'Password is too short.')
+          if (body.password === account.password) fail('same_password', 'Choose a different password.')
+          account.password = body.password
+          for (const [other, owner] of sessions) if (owner === userId && other !== token) sessions.delete(other)
+        }
         return { ok: true }
       }
       if (path === 'manage-salesman') {
@@ -118,6 +138,7 @@ export async function createDevService() {
             await tx.query('select public.mark_notifications_read($1::text[])', [body.args?.p_ids])
             return null
           }
+          if (body.name === 'set_owner_username') return (await tx.query('select public.set_owner_username($1) as value', [body.args?.p_username])).rows[0].value
           fail('invalid_rpc', 'Unknown RPC')
         }
         fail('not_found', 'Unknown endpoint')
@@ -134,6 +155,12 @@ export async function createDevService() {
         session = await request('sign-in', credentials)
         return { userId: session.userId }
       },
+      async signInOwner(credentials) {
+        session = await request('owner-sign-in', credentials)
+        return { userId: session.userId }
+      },
+      verifyPassword: password => request('verify-password', { password }, session?.token),
+      updatePassword: payload => request('update-password', payload, session?.token),
       async signOut() { session = null },
       async getSession() { return session ? { userId: session.userId } : null },
       getProfile: userId => request('profile', { userId }, session?.token),

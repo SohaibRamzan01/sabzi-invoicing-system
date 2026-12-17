@@ -22,9 +22,10 @@ You will need a computer, Node.js 22 or newer, the project files and a free Supa
    npx supabase link --project-ref <ref>
    npx supabase db push --remote
    npx supabase functions deploy manage-salesman
+   npx supabase functions deploy owner-login
    ```
 
-   Log in when prompted and enter the database password when asked. These commands create the tables, access rules and the function used to manage salesman logins. Do not remove the function's sign-in checks.
+   Log in when prompted and enter the database password when asked. These commands create the tables, access rules and the function used to manage salesman logins, and let the owner sign in by username. Do not remove the function's sign-in checks.
 3. In Supabase **Authentication**, turn off public sign ups (the option to allow new users to sign up). Only the owner should create salesman accounts through this app.
 4. In **Authentication > Users**, create the owner's user with a real email and a strong password. Confirm the email when creating the user, or complete its confirmation before signing in.
 5. Open `supabase/migrations/20261217000002_security.sql`. At the very end is the **First admin bootstrap** SQL. Copy the SQL below into Supabase **SQL Editor**, replace the email with the exact email you just used, and run it once:
@@ -35,7 +36,7 @@ You will need a computer, Node.js 22 or newer, the project files and a free Supa
    from auth.users where email = 'owner@example.com';
    ```
 
-   Check that one owner profile was added. The app supports exactly one owner. Use the owner's email and password to sign in.
+   Check that one owner profile was added. The app supports exactly one owner. Use the owner's email, or the username in that profile, with the password. Change either one later in **Settings > My login**.
 6. From the Supabase project settings, copy the **Project URL** and **publishable key**. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Restart the app after changing these values.
 7. For APK builds, open the GitHub repository's **Settings > Secrets and variables > Actions > Variables** and you can add those same two names as repository variables to point the build at another Supabase project. Without them, the build uses this shop's project address and publishable key from the workflow file.
 8. Open the app, sign in as owner with internet, enter the business details and add the salesmen. Give each salesman only their own login.

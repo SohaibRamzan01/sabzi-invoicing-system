@@ -131,7 +131,7 @@ describe('repository import', () => {
     const { db, repo } = phone('admin')
     try {
       const remote = service.remote()
-      await remote.signIn({ email: 'admin@sabzi.local', password: 'admin1234' })
+      await remote.signIn({ email: 'owner@example.com', password: 'admin1234' })
       const sync = createSync({ db, remote, role: 'admin' })
       await sync.syncNow()
       const payload = convertLegacy(source([bill()]))

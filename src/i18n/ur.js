@@ -37,7 +37,7 @@ export default {
   'sync.error': 'رابطے کا مسئلہ، دوبارہ کوشش کریں',
 
   'login.title': 'لاگ اِن',
-  'login.username': 'یوزر نیم',
+  'login.username': 'یوزر نیم یا ای میل',
   'login.password': 'پاس ورڈ',
   'login.show': 'پاس ورڈ دکھائیں',
   'login.hide': 'پاس ورڈ چھپائیں',

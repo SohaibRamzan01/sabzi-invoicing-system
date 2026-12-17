@@ -5,3 +5,7 @@ enable_signup = false
 
 [functions.manage-salesman]
 verify_jwt = true
+
+# Called before anyone is signed in. The function checks the publishable key and the password itself.
+[functions.owner-login]
+verify_jwt = false

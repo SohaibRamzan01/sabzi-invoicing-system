@@ -17,11 +17,37 @@ export function createSupabaseRemote(url, key) {
     if (error || !data.session) throw new RemoteError('auth', error?.code || 'no_session', error?.message)
     return result(send())
   }
+  async function invoke(name, body) {
+    const { data, error } = await client.functions.invoke(name, { body })
+    if (error) {
+      let details
+      try { details = await error.context.json() } catch { /* Transport errors have no response body. */ }
+      throw remoteError(details || error, error.context?.status)
+    }
+    return data
+  }
   return {
     configured: true,
     async signIn(credentials) {
       const data = await result(client.auth.signInWithPassword(credentials))
       return { userId: data.user.id }
+    },
+    async signInOwner(credentials) {
+      const tokens = await invoke('owner-login', credentials)
+      const data = await result(client.auth.setSession(tokens))
+      return { userId: data.user.id }
+    },
+    async verifyPassword(password) {
+      const { user } = await signedIn(() => client.auth.getUser())
+      // A separate client keeps a wrong password from disturbing the saved session.
+      const checker = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, storageKey: `${storageKey}:check` } })
+      await result(checker.auth.signInWithPassword({ email: user.email, password }))
+      try { await checker.auth.signOut({ scope: 'local' }) } catch { /* The check session expires by itself. */ }
+    },
+    async updatePassword({ currentPassword, password }) {
+      await signedIn(() => client.auth.updateUser({ password, current_password: currentPassword }))
+      // Anyone still signed in with the old password has to enter the new one.
+      try { await client.auth.signOut({ scope: 'others' }) } catch { /* The password has already changed. */ }
     },
     async signOut() { await result(client.auth.signOut({ scope: 'local' })) },
     async getSession() {
@@ -42,15 +68,7 @@ export function createSupabaseRemote(url, key) {
     },
     upsert: (table, rows) => signedIn(() => client.from(table).upsert(rows, { defaultToNull: false })),
     rpc: (name, args) => signedIn(() => client.rpc(name, args)),
-    async manageSalesman(payload) {
-      const { data, error } = await client.functions.invoke('manage-salesman', { body: payload })
-      if (error) {
-        let body
-        try { body = await error.context.json() } catch { /* Transport errors have no response body. */ }
-        throw remoteError(body || error, error.context?.status)
-      }
-      return data
-    },
+    manageSalesman: payload => invoke('manage-salesman', payload),
     subscribe(onChange) {
       let timer
       const channel = client.channel(`sync-${Math.random()}`).on('postgres_changes', { event: '*', schema: 'public' }, () => {

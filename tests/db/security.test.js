@@ -391,3 +391,18 @@ describe('schema invariants and privileges', () => {
       .toEqual({ default_invoice_margin: '12', default_shop_margin: '12', default_due_days: 5, round_to_five: false })
   })
 })
+
+describe('owner username', () => {
+  const rename = (client, name) => rows(client, 'select public.set_owner_username($1) as value', [name])
+  it('lets only the owner change only their own username', async () => {
+    await expect(asAnon(client => rename(client, 'boss'))).rejects.toThrow(/permission denied/)
+    await expect(asUser(USERS.one, client => rename(client, 'boss'))).rejects.toMatchObject({ code: '42501' })
+    expect(await asUser(USERS.admin, client => rename(client, ' Boss '))).toEqual([{ value: 'boss' }])
+    expect((await db.query('select username from public.profiles order by username')).rows.map(row => row.username)).toEqual(['boss', 'first', 'second'])
+  })
+  it('refuses invalid names and names a salesman uses', async () => {
+    await expect(asUser(USERS.admin, client => rename(client, 'a b'))).rejects.toMatchObject({ code: '22023' })
+    await expect(asUser(USERS.admin, client => rename(client, null))).rejects.toMatchObject({ code: '22023' })
+    await expect(asUser(USERS.admin, client => rename(client, 'first'))).rejects.toMatchObject({ code: '23505' })
+  })
+})

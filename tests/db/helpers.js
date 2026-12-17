@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 
 export const TABLES = [
@@ -28,8 +29,8 @@ export async function bootDatabase() {
     grant execute on function auth.uid() to anon, authenticated, service_role;
     create publication supabase_realtime;
   `)
-  for (const file of ['20261217000001_schema.sql', '20261217000002_security.sql', '20261217000003_seed.sql']) {
-    await db.exec(await readFile(new URL(`../../supabase/migrations/${file}`, import.meta.url), 'utf8'))
+  for (const file of ['20261217000001_schema.sql', '20261217000002_security.sql', '20261217000003_seed.sql', '20261218000001_owner_username.sql']) {
+    await db.exec(await readFile(join(import.meta.dirname, '../../supabase/migrations', file), 'utf8'))
   }
   // Transaction-local identity prevents role/claim leakage, including after errors.
   const asRole = (role, userId, fn) => db.transaction(async (tx) => {

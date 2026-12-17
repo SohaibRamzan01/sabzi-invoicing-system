@@ -11,7 +11,7 @@ let service, admin, salesman
 const phones = []
 async function phone(email, password, role) {
   const base = service.remote()
-  const session = await base.signIn({ email: `${email}@sabzi.local`, password })
+  const session = await base.signIn({ email: email === 'admin' ? 'owner@example.com' : `${email}@sabzi.local`, password })
   const profile = await base.getProfile(session.userId)
   let offline = false
   const requested = []

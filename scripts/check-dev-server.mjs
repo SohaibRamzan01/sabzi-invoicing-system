@@ -9,7 +9,7 @@ const request = async (path, body, token) => {
   return { status: response.status, body: await response.json() }
 }
 try {
-  const admin = await request('sign-in', { email: 'admin@sabzi.local', password: 'admin1234' })
+  const admin = await request('sign-in', { email: 'owner@example.com', password: 'admin1234' })
   const ali = await request('sign-in', { email: 'ali@sabzi.local', password: 'ali12345' })
   assert.equal(admin.status, 200)
   assert.equal(ali.status, 200)

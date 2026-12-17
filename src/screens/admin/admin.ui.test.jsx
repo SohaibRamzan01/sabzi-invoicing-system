@@ -14,7 +14,7 @@ import en from '@/i18n/admin/en'
 import ur from '@/i18n/admin/ur'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
-const state = vi.hoisted(() => ({ db: null, repo: null, manage: null, sync: null, signOut: null }))
+const state = vi.hoisted(() => ({ db: null, repo: null, manage: null, sync: null, signOut: null, updateLogin: null }))
 vi.mock('@/db/DataProvider', () => ({
   useDb: () => state.db,
   useRows: table => useLiveQuery(() => state.db[table].filter(row => !row.deleted_at).toArray(), [table, state.db]),
@@ -23,7 +23,7 @@ vi.mock('@/db/DataProvider', () => ({
   useManageSalesman: () => state.manage,
   useSync: () => state.sync,
 }))
-vi.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signOut: state.signOut }) }))
+vi.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ user: { username: 'admin' }, signOut: state.signOut, updateLogin: state.updateLogin }) }))
 vi.mock('@/lib/share', () => ({ openWhatsApp: vi.fn(), shareImage: vi.fn(async () => 'cancelled'), saveImage: vi.fn(async () => 'downloaded'), printElement: vi.fn(async () => {}) }))
 let root, host
 const today = todayString()
@@ -215,5 +215,28 @@ describe('admin money and editing flows', () => {
     expect(document.querySelector('[role=alertdialog]').textContent).toContain('same account')
     await click('Sign out', '[role=alertdialog] button')
     expect(state.signOut).toHaveBeenCalledOnce()
+  })
+
+  it('changes the owner login only after checking the form', async () => {
+    state.updateLogin = vi.fn(async () => ({ ok: false, code: 'wrong_password' }))
+    await mount('/settings')
+    await click('Save my login')
+    expect(host.textContent).toContain('Change the username or enter a new password first.')
+    await fill('Username', 'Boss')
+    await fill('New password', 'fresh-pass-1')
+    await fill('Repeat new password', 'fresh-pass-2')
+    await fill('Current password', 'old-pass-1')
+    await click('Save my login')
+    expect(host.textContent).toContain('The two new passwords do not match.')
+    expect(state.updateLogin).not.toHaveBeenCalled()
+    await fill('Repeat new password', 'fresh-pass-1')
+    await click('Save my login')
+    expect(state.updateLogin).toHaveBeenCalledWith({ currentPassword: 'old-pass-1', username: 'boss', password: 'fresh-pass-1' })
+    expect(host.textContent).toContain('The current password is wrong.')
+    expect(field('New password').value).toBe('fresh-pass-1')
+    state.updateLogin.mockResolvedValue({ ok: true })
+    await click('Save my login')
+    expect(field('Current password').value).toBe('')
+    expect(field('New password').value).toBe('')
   })
 })
