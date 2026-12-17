@@ -80,7 +80,11 @@ The tests check prices, units, ledger balances, translations, access rules and o
 
 ## Android APK
 
-Every push to `main` runs tests and lint, builds the web app for the shop's Supabase project, then builds and publishes `SabziWholesale.apk` in the GitHub release. You can also start **Build Android APK** from the repository's **Actions** page. If a check fails, no new APK is published. The workflow currently makes a debug APK; for store distribution, arrange release signing separately.
+Every push to `main` runs tests and lint, builds the web app for the shop's Supabase project, then builds and publishes `SabziWholesale.apk` in the GitHub release. You can also start **Build Android APK** from the repository's **Actions** page. If a check fails, no new APK is published. Each APK gets a higher version number, so phones install it as an update and keep their saved work.
+
+### Signing key
+
+Every APK is signed with the same release key, which is what lets phones update the app. The key is not in this repository. It is stored as four repository secrets under **Settings > Secrets and variables > Actions > Secrets**: `ANDROID_KEYSTORE_BASE64` (the `.jks` file in base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them the build stops instead of publishing an APK that cannot update. Keep a private backup of the key file and its password outside GitHub: if the key is lost, installed apps can no longer be updated and must be uninstalled first.
 
 For a local APK build, install Java 21 and the Android SDK, set the two environment values, then run:
 

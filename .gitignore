@@ -25,3 +25,7 @@ dist-ssr
 
 # Supabase CLI local state
 supabase/.temp
+
+# Android signing keys never go in the repository
+*.jks
+*.keystore
