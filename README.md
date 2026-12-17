@@ -36,7 +36,7 @@ You will need a computer, Node.js 22 or newer, the project files and a free Supa
    from auth.users where email = 'owner@example.com';
    ```
 
-   Check that one owner profile was added. The app supports exactly one owner. Use the owner's email, or the username in that profile, with the password. Change either one later in **Settings > My login**.
+   Check that one owner profile was added. The app supports exactly one owner. Use the owner's email, or the username in that profile, with the password. Change either one later in **Settings > Change username or password**, at the top of Settings.
 6. From the Supabase project settings, copy the **Project URL** and **publishable key**. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Restart the app after changing these values.
 7. For APK builds, open the GitHub repository's **Settings > Secrets and variables > Actions > Variables** and you can add those same two names as repository variables to point the build at another Supabase project. Without them, the build uses this shop's project address and publishable key from the workflow file.
 8. Open the app, sign in as owner with internet, enter the business details and add the salesmen. Give each salesman only their own login.
