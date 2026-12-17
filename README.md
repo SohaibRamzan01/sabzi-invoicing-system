@@ -37,7 +37,7 @@ You will need a computer, Node.js 22 or newer, the project files and a free Supa
 
    Check that one owner profile was added. The app supports exactly one owner. Use the owner's email and password to sign in.
 6. From the Supabase project settings, copy the **Project URL** and **publishable key**. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Restart the app after changing these values.
-7. For APK builds, open the GitHub repository's **Settings > Secrets and variables > Actions > Variables** and add those same two names and values as repository variables. The build stops with a setup message if either is missing.
+7. For APK builds, open the GitHub repository's **Settings > Secrets and variables > Actions > Variables** and you can add those same two names as repository variables to point the build at another Supabase project. Without them, the build uses this shop's project address and publishable key from the workflow file.
 8. Open the app, sign in as owner with internet, enter the business details and add the salesmen. Give each salesman only their own login.
 
 The publishable key is intended to be included in the app; the database access rules protect each account. **Never put a Supabase secret key or service-role key in a `VITE_` variable, the app, screenshots, messages or the repository.** Keep the database password, owner password, access tokens and secret keys private. The salesman-management function uses its server-side credentials; they do not belong in the web build.
@@ -79,7 +79,7 @@ The tests check prices, units, ledger balances, translations, access rules and o
 
 ## Android APK
 
-Every push to `main` runs tests and lint, builds the web app with the two repository variables, then builds and publishes `SabziWholesale.apk` in the GitHub release. You can also start **Build Android APK** from the repository's **Actions** page. If a check fails, no new APK is published. The workflow currently makes a debug APK; for store distribution, arrange release signing separately.
+Every push to `main` runs tests and lint, builds the web app for the shop's Supabase project, then builds and publishes `SabziWholesale.apk` in the GitHub release. You can also start **Build Android APK** from the repository's **Actions** page. If a check fails, no new APK is published. The workflow currently makes a debug APK; for store distribution, arrange release signing separately.
 
 For a local APK build, install Java 21 and the Android SDK, set the two environment values, then run:
 

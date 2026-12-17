@@ -34,8 +34,8 @@ jobs:
 
       - name: Build Web Application
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ufhinqexanqrazoufdru.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_2k9X6ERXxxV2cyZsHSHjqw_mSZ__yqm' }}
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
             echo "::error::Set repository variables VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Settings > Secrets and variables > Actions > Variables before building the APK."
@@ -82,7 +82,7 @@ jobs:
             ## Sabzi Mandi Wholesale Invoicing App 🥦
             - Direct download for Android smartphones (`SabziWholesale.apk`).
             - Bilingual Urdu (authentic Nastaliq calligraphy) & English.
-            - 100% offline Mandi ledger & WhatsApp invoice receipt generator.
+            - Works offline, then syncs orders, bills and khata when there is internet.
           draft: false
           prerelease: false
           files: release-output/SabziWholesale.apk

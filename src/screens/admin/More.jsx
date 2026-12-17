@@ -1,9 +1,9 @@
-import { Leaf, Settings, Store, Users } from 'lucide-react'
+import { Leaf, ReceiptText, Settings, Users } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { Panel, Row } from '@/components/ui'
 import { PageHeader } from '@/components/layout/Page'
 
-const links = [['rates', '/rates', Store], ['salesmen', '/salesmen', Users], ['sabzi', '/sabzi', Leaf], ['settings', '/settings', Settings]]
+const links = [['invoices', '/invoices', ReceiptText], ['salesmen', '/salesmen', Users], ['sabzi', '/sabzi', Leaf], ['settings', '/settings', Settings]]
 
 export default function More() {
   const { t } = useI18n()
