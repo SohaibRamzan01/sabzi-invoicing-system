@@ -1,0 +1,7 @@
+project_id = "sabzi"
+
+[auth]
+enable_signup = false
+
+[functions.manage-salesman]
+verify_jwt = true

@@ -1,163 +1,103 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
+@import "@fontsource/noto-nastaliq-urdu/arabic-600.css";
+@import "@fontsource/noto-nastaliq-urdu/arabic-700.css";
+
+/* Colour roles are described in DESIGN.md. Hex only: the receipt exporter reads computed colours. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-ground: #faf7ef;
+  --color-panel: #ffffff;
+  --color-sunken: #f2eee2;
+  --color-line: #e3ddcd;
+  --color-line-strong: #8c8a7c;
+  --color-ink: #18211b;
+  --color-muted: #586259;
+
+  --color-brand: #1b4326;
+  --color-brand-hover: #14331d;
+  --color-brand-soft: #e5eee2;
+  --color-on-brand: #ffffff;
+  --color-on-brand-muted: #c4d6c5;
+
+  --color-accent: #f0b232;
+  --color-accent-hover: #e2a11b;
+  --color-on-accent: #2a1c00;
+
+  --color-danger: #ab2419;
+  --color-danger-hover: #8d1b12;
+  --color-danger-soft: #fbeae7;
+  --color-warn: #7d5100;
+  --color-warn-soft: #fcf0d3;
+  --color-success: #24693a;
+  --color-success-soft: #e3f1e4;
+
+  --font-sans: "Plus Jakarta Sans Variable", "Noto Nastaliq Urdu", system-ui, sans-serif;
+  --font-urdu: "Plus Jakarta Sans Variable", "Noto Nastaliq Urdu", serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-overlay: 0 12px 32px -8px rgb(24 33 27 / 0.28);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 @layer base {
+  html { -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    accent-color: var(--color-brand);
+    caret-color: var(--color-brand);
   }
+  /* Nastaliq hangs far below its baseline and needs open lines. */
+  [lang="ur"] { line-height: 2; letter-spacing: 0; }
+  [lang="ur"] :is(h1, h2, h3) { line-height: 2.1; }
+  [lang="en"] { line-height: 1.5; }
+  ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  ::placeholder { color: var(--color-muted); opacity: 1; }
+  input[type="number"] { appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 }
 
-/* Authentic Pakistani Urdu Nastaliq Typography */
-.font-urdu,
-.font-urdu *,
-[dir="rtl"],
-[dir="rtl"] * {
-  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', serif !important;
-  letter-spacing: 0 !important;
+@layer components {
+  .num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; line-height: 1.4; }
 }
 
-/* Number spans keep clean, crisp Latin numerals */
-.num-font {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-  font-feature-settings: 'tnum';
-  font-variant-numeric: tabular-nums;
-  letter-spacing: normal !important;
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@utility animate-sheet { animation: sheet-in 220ms var(--ease-out); }
+@utility animate-fade { animation: fade-in 160ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* Custom scrollbar for mobile lists */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.5);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.7);
+@page { size: A4; margin: 10mm; }
+#print-root { display: none; }
+@media print {
+  html, body { background: #ffffff; }
+  body.printing > :not(#print-root) { display: none !important; }
+  body.printing > #print-root { display: block; }
+  #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-root > * { margin-inline: auto; }
 }
 
-/* Prevent text clipping during html2canvas capture */
-.capture-container {
-  letter-spacing: 0 !important;
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* =========================================================================
-   Mandi Wholesale Reference Invoice Styles (Exact Palette & Nastaliq Heights)
-   Forest Green: #1B4326 | Sage Banner: #EFF5E6 | Pure White: #FFFFFF
-   ========================================================================= */
-
-.inv-container {
-  width: 400px !important;
-  max-width: 400px !important;
-  min-width: 400px !important;
-  background-color: #ffffff !important;
-  color: #000000 !important;
-}
-
-/* 1. Header Banner */
-.inv-header-banner {
-  background-color: #eff5e6 !important;
-  border-bottom-left-radius: 1.25rem !important;
-  border-bottom-right-radius: 1.25rem !important;
-  position: relative !important;
-}
-
-.inv-company-title {
-  color: #1b4326 !important;
-  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
-  line-height: 2.2 !important;
-}
-
-.inv-daily-badge {
-  background-color: #1b4326 !important;
-  color: #ffffff !important;
-  border-radius: 9999px !important;
-  display: inline-block !important;
-  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
-  line-height: 2.0 !important;
-  box-shadow: 0 2px 5px rgba(27, 67, 38, 0.2) !important;
-}
-
-/* 2. Shopkeeper & Date Card */
-.inv-meta-card {
-  background-color: #ffffff !important;
-  border: 1.5px solid #1b4326 !important;
-  border-radius: 0.85rem !important;
-  line-height: 2.0 !important;
-}
-
-/* 3. 4-Column Structured Table with clear grid lines */
-.inv-table {
-  width: 100% !important;
-  border-collapse: collapse !important;
-  border: 1px solid #1b4326 !important;
-}
-
-.inv-table th {
-  border: 1px solid #1b4326 !important;
-  border-bottom: 2px solid #1b4326 !important;
-  background-color: #ffffff !important;
-  color: #000000 !important;
-  font-weight: 800 !important;
-  line-height: 2.0 !important;
-}
-
-.inv-table td {
-  border: 1px solid #1b4326 !important;
-  color: #000000 !important;
-  background-color: #ffffff !important;
-  line-height: 2.0 !important;
-}
-
-/* 4. Meta strip */
-.inv-strip {
-  color: #000000 !important;
-  line-height: 1.8 !important;
-}
-
-/* 5. Color-Coded Summary Bars (Stacked Rounded Pills) */
-.inv-bar-today {
-  background-color: #e2e4e6 !important;
-  color: #000000 !important;
-  border-radius: 0.75rem !important;
-  line-height: 1.9 !important;
-}
-
-.inv-bar-prev {
-  background-color: #fef3c7 !important;
-  color: #92400e !important;
-  border-radius: 0.75rem !important;
-  line-height: 1.9 !important;
-}
-
-.inv-bar-paid {
-  background-color: #c2eabd !important;
-  color: #000000 !important;
-  border-radius: 0.75rem !important;
-  line-height: 1.9 !important;
-}
-
-.inv-bar-due {
-  background-color: #fca5a5 !important;
-  color: #7f1d1d !important;
-  border-radius: 0.75rem !important;
-  line-height: 1.9 !important;
-}
-
-/* 6. Footer Notes */
-.inv-footer-note {
-  color: #000000 !important;
-  line-height: 2.0 !important;
-}
-.inv-footer-sub {
-  color: #1e293b !important;
-  line-height: 1.9 !important;
-}
-.inv-footer-meta {
-  color: #000000 !important;
-}
+/* Receipt styles. The receipt keeps its own fixed look so saved images never change with the app. */
+.font-urdu, .font-urdu * { font-family: "Plus Jakarta Sans Variable", "Noto Nastaliq Urdu", serif; letter-spacing: 0; }
+.num-font { font-family: "Plus Jakarta Sans Variable", sans-serif !important; font-variant-numeric: tabular-nums; }

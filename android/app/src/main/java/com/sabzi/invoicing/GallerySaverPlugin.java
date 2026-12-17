@@ -2,12 +2,20 @@ package com.sabzi.invoicing;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import androidx.core.content.FileProvider;
@@ -59,11 +67,14 @@ public class GallerySaverPlugin extends Plugin {
             Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
             if (uri != null) {
                 OutputStream out = resolver.openOutputStream(uri);
-                if (out != null) {
-                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
-                    out.flush();
-                    out.close();
+                if (out == null) {
+                    resolver.delete(uri, null, null);
+                    call.reject("Could not write the image");
+                    return;
                 }
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+                out.flush();
+                out.close();
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     values.clear();
@@ -187,5 +198,54 @@ public class GallerySaverPlugin extends Plugin {
             }
             call.reject("Error sharing: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Opens Android's print screen for the current page. window.print() does nothing in a WebView.
+     * Resolves when the print screen is finished, so the page can keep its print layout until then.
+     */
+    @PluginMethod
+    public void print(PluginCall call) {
+        String name = call.getString("name", "Sabzi");
+        getActivity().runOnUiThread(() -> {
+            try {
+                PrintManager manager = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                if (manager == null) {
+                    call.reject("Printing is not available on this phone");
+                    return;
+                }
+                PrintDocumentAdapter page = getBridge().getWebView().createPrintDocumentAdapter(name);
+                PrintDocumentAdapter adapter = new PrintDocumentAdapter() {
+                    @Override
+                    public void onStart() {
+                        page.onStart();
+                    }
+
+                    @Override
+                    public void onLayout(PrintAttributes oldAttributes, PrintAttributes newAttributes,
+                                         CancellationSignal signal, LayoutResultCallback callback, Bundle extras) {
+                        page.onLayout(oldAttributes, newAttributes, signal, callback, extras);
+                    }
+
+                    @Override
+                    public void onWrite(PageRange[] pages, ParcelFileDescriptor destination,
+                                        CancellationSignal signal, WriteResultCallback callback) {
+                        page.onWrite(pages, destination, signal, callback);
+                    }
+
+                    @Override
+                    public void onFinish() {
+                        page.onFinish();
+                        call.resolve();
+                    }
+                };
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                        .build();
+                manager.print(name, adapter, attributes);
+            } catch (Exception e) {
+                call.reject("Could not open printing: " + e.getMessage(), e);
+            }
+        });
     }
 }

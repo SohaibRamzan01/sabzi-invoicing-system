@@ -1,5 +1,5 @@
 // Service Worker for Offline Mandi Invoicing
-const CACHE_NAME = 'sabzi-app-v3'
+const CACHE_NAME = 'sabzi-app-v4'
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()
@@ -17,19 +17,23 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return
+  const url = new URL(event.request.url)
+  // Never intercept Supabase, other origins, or development data endpoints.
+  if (url.origin !== self.location.origin) return
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/rest/') || url.pathname.startsWith('/functions/') || url.pathname.startsWith('/realtime/') || url.pathname.startsWith('/storage/')) return
+  const navigation = event.request.mode === 'navigate'
+  if (!navigation && !/\.(?:js|css|woff2?|png|jpg|jpeg|webp|svg|ico|webmanifest)$/.test(url.pathname)) return
 
   // Network-First strategy for HTML navigation requests (prevents stale asset hash 404s after new deployments)
   if (
-    event.request.mode === 'navigate' ||
-    event.request.url.endsWith('/') ||
-    event.request.url.includes('index.html')
+    navigation
   ) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
           if (response && response.status === 200) {
             const clone = response.clone()
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone))
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)))
           }
           return response
         })
